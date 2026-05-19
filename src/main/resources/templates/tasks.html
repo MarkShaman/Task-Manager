@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Task Manager</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body class="bg-light">
+
+<nav class="navbar navbar-dark bg-dark mb-4">
+    <div class="container">
+        <span class="navbar-brand mb-0 h1">✅ Task Manager</span>
+        <div class="d-flex align-items-center text-white">
+            <span class="me-3">Ви увійшли як: <b th:text="${#authentication.name}"></b></span>
+            <form th:action="@{/logout}" method="post" class="m-0">
+                <a href="/admin" class="btn btn-sm btn-outline-warning me-3">👑 Адмін-панель</a>
+                <button type="submit" class="btn btn-sm btn-outline-light">Вийти</button>
+            </form>
+        </div>
+    </div>
+</nav>
+
+<div class="container">
+    <div class="row">
+        <div class="col-md-4 mb-4">
+            <div class="card shadow-sm">
+                <div class="card-body">
+                    <h4 class="card-title mb-3">Нова задача</h4>
+                    <form th:action="@{/tasks}" method="post">
+                        <div class="mb-3">
+                            <label class="form-label">Назва задачі</label>
+                            <input type="text" name="title" class="form-control" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Опис</label>
+                            <textarea name="description" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Пріоритет</label>
+                            <select name="priority" class="form-select">
+                                <option value="Низький">🟢 Низький</option>
+                                <option value="Середній" selected>🟡 Середній</option>
+                                <option value="Високий">🔴 Високий</option>
+                            </select>
+                        </div>
+                        <div class="mb-4">
+                            <label class="form-label">Дедлайн</label>
+                            <input type="date" name="deadline" class="form-control" min="2024-01-01" max="2099-12-31" required>
+                        </div>
+
+                        <button type="submit" class="btn btn-success w-100">Додати задачу</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-8">
+            <h4 class="mb-3">Ваші задачі</h4>
+
+            <div th:if="${tasks.isEmpty()}" class="alert alert-info text-center">
+                У вас поки немає задач. Створіть першу!
+            </div>
+
+            <div class="card shadow-sm mb-3" th:each="task : ${tasks}">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h5 class="card-title fw-bold mb-1" th:text="${task.title}">Назва</h5>
+                            <p class="card-text text-muted mb-2" th:text="${task.description}">Опис</p>
+
+                            <div class="mb-2">
+                                <span class="badge me-1"
+                                      th:if="${task.priority != null}"
+                                      th:classappend="${task.priority == 'Високий' ? 'bg-danger' : (task.priority == 'Середній' ? 'bg-warning text-dark' : 'bg-success')}"
+                                      th:text="${task.priority}">Пріоритет</span>
+                                <span class="badge bg-info text-dark" th:if="${task.deadline != null}" th:text="'⏳ ' + ${task.deadline}">Дедлайн</span>
+                            </div>
+                        </div>
+
+                        <span class="badge fs-6"
+                              th:classappend="${task.status == 'NEW' ? 'bg-primary' : (task.status == 'IN_PROGRESS' ? 'bg-warning text-dark' : 'bg-success')}"
+                              th:text="${task.status}">Статус</span>
+                    </div>
+
+                    <hr>
+
+                    <div class="d-flex justify-content-between align-items-center">
+                        <form th:action="@{/tasks/{id}/status(id=${task.id})}" method="post" class="d-flex gap-2">
+                            <select name="status" class="form-select form-select-sm" style="width: auto;">
+                                <option value="NEW" th:selected="${task.status == 'NEW'}">NEW</option>
+                                <option value="IN_PROGRESS" th:selected="${task.status == 'IN_PROGRESS'}">IN_PROGRESS</option>
+                                <option value="DONE" th:selected="${task.status == 'DONE'}">DONE</option>
+                            </select>
+                            <button type="submit" class="btn btn-sm btn-outline-secondary">Оновити</button>
+                        </form>
+
+                        <form th:action="@{/tasks/{id}/delete(id=${task.id})}" method="post">
+                            <button type="submit" class="btn btn-sm btn-danger">Видалити</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+</body>
+</html>
